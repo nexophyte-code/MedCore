@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MedCore | Gestión Biomédica Hospitalaria</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="app-layout">
+        <!-- Menú Lateral -->
+        <aside class="sidebar">
+            <div class="brand">Med<span>Core</span></div>
+            <div class="user-badge" id="userInfo">Cargando usuario...</div>
+
+            <button class="nav-btn active" onclick="mostrarModulo('panel', this)">01. Panel Principal</button>
+            <button class="nav-btn" onclick="mostrarModulo('pacientes', this)">02. Gestión de Pacientes</button>
+            <button class="nav-btn" onclick="mostrarModulo('equipos', this)">03. Equipos Médicos</button>
+            <button class="nav-btn" onclick="mostrarModulo('mantenimiento', this)">04. Mantenimiento Biomédico</button>
+            <button class="nav-btn" onclick="mostrarModulo('personal', this)">05. Personal Hospitalario</button>
+            <button class="nav-btn" onclick="mostrarModulo('laboratorio', this)">06. Laboratorio Clínico</button>
+            <button class="nav-btn" onclick="mostrarModulo('medicamentos', this)">07. Medicamentos e Insumos</button>
+            <button class="nav-btn" onclick="mostrarModulo('reportes', this)">08. Reportes y Estadísticas</button>
+
+            <button class="nav-btn logout-btn" onclick="cerrarSesion()">Cerrar Sesión</button>
+        </aside>
+
+        <!-- Contenido -->
+        <main class="main-content">
+
+            <!-- 01. PANEL PRINCIPAL -->
+            <section id="panel" class="module-section active">
+                <div class="section-header"><h2>01. Panel Principal</h2></div>
+                <div class="kpi-grid" id="kpiGrid"></div>
+                <div class="card">
+                    <h3>Estado Operativo de Equipos Médicos</h3>
+                    <div class="chart-container"><canvas id="equiposChart"></canvas></div>
+                </div>
+                <div class="card">
+                    <h3>Equipos de Alto Valor (Subconsulta SQL: Costo superior al promedio)</h3>
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr><th>Equipo</th><th>Marca</th><th>Modelo</th><th>Costo</th><th>Estado</th></tr></thead>
+                            <tbody id="tablaAltoValor"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 02. GESTIÓN DE PACIENTES -->
+            <section id="pacientes" class="module-section">
+                <div class="section-header">
+                    <h2>02. Gestión de Pacientes</h2>
+                    <input type="text" id="buscarPaciente" class="search-box" placeholder="Buscar paciente en tiempo real (nombre o CURP)...">
+                </div>
+                <div class="card">
+                    <h3>Registrar Paciente</h3>
+                    <form id="formPaciente" class="form-grid">
+                        <input name="nombre" placeholder="Nombre completo" required>
+                        <input name="curp" placeholder="CURP" required>
+                        <input name="fecha_nacimiento" type="date">
+                        <input name="telefono" placeholder="Teléfono">
+                        <input name="tipo_sangre" placeholder="Tipo de sangre (ej. O+)">
+                        <button type="submit" class="btn btn-primary">Guardar Paciente</button>
+                    </form>
+                </div>
+                <div class="card">
+                    <h3>Directorio de Pacientes</h3>
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr><th>ID</th><th>Nombre</th><th>CURP</th><th>Teléfono</th><th>Sangre</th><th>Acciones</th></tr></thead>
+                            <tbody id="tablaPacientes"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 03. EQUIPOS MÉDICOS -->
+            <section id="equipos" class="module-section">
+                <div class="section-header">
+                    <h2>03. Gestión de Equipos Médicos</h2>
+                    <input type="text" id="buscarEquipo" class="search-box" placeholder="Buscar equipo en tiempo real (nombre, marca, serie)...">
+                </div>
+                <div class="card">
+                    <h3>Registrar Equipo Médico</h3>
+                    <form id="formEquipo" class="form-grid">
+                        <input name="nombre" placeholder="Nombre del equipo" required>
+                        <input name="marca" placeholder="Marca" required>
+                        <input name="modelo" placeholder="Modelo">
+                        <input name="numero_serie" placeholder="No. Serie">
+                        <input name="costo_adquisicion" type="number" step="0.01" placeholder="Costo ($)">
+                        <select name="estado">
+                            <option value="Operativo">Operativo</option>
+                            <option value="En Mantenimiento">En Mantenimiento</option>
+                            <option value="Fuera de Servicio">Fuera de Servicio</option>
+                        </select>
+                        <button type="submit" class="btn btn-primary">Agregar Equipo</button>
+                    </form>
+                </div>
+                <div class="card">
+                    <h3>Inventario Biomédico (Desde Vista SQL)</h3>
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr><th>ID</th><th>Equipo</th><th>Marca / Modelo</th><th>No. Serie</th><th>Departamento</th><th>Estado</th><th>Acciones</th></tr></thead>
+                            <tbody id="tablaEquipos"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 04. MANTENIMIENTO BIOMÉDICO -->
+            <section id="mantenimiento" class="module-section">
+                <div class="section-header"><h2>04. Mantenimiento Biomédico (Transacción SQL)</h2></div>
+                <div class="card">
+                    <h3>Registrar Servicio y Actualizar Estado del Equipo</h3>
+                    <form id="formMantenimiento" class="form-grid">
+                        <input name="equipo_id" type="number" placeholder="ID del Equipo" required>
+                        <select name="tipo">
+                            <option value="Preventivo">Preventivo</option>
+                            <option value="Correctivo">Correctivo</option>
+                        </select>
+                        <input name="descripcion" placeholder="Descripción del servicio" required>
+                        <input name="costo" type="number" step="0.01" placeholder="Costo ($)">
+                        <input name="tecnico_responsable" placeholder="Técnico / Ingeniero" required>
+                        <select name="nuevo_estado">
+                            <option value="En Mantenimiento">Cambiar a: En Mantenimiento</option>
+                            <option value="Operativo">Cambiar a: Operativo</option>
+                            <option value="Fuera de Servicio">Cambiar a: Fuera de Servicio</option>
+                        </select>
+                        <button type="submit" class="btn btn-accent">Ejecutar Transacción</button>
+                    </form>
+                </div>
+                <div class="card">
+                    <h3>Historial de Mantenimientos</h3>
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr><th>ID</th><th>Equipo</th><th>Tipo</th><th>Descripción</th><th>Costo</th><th>Técnico</th><th>Fecha</th></tr></thead>
+                            <tbody id="tablaMantenimientos"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 05. PERSONAL HOSPITALARIO -->
+            <section id="personal" class="module-section">
+                <div class="section-header"><h2>05. Personal Hospitalario</h2></div>
+                <div class="card" id="cardFormPersonal">
+                    <h3>Registrar Personal (Solo Administradores)</h3>
+                    <form id="formPersonal" class="form-grid">
+                        <input name="nombre" placeholder="Nombre completo" required>
+                        <select name="especialidad">
+                            <option value="Ingeniero Biomédico">Ingeniero Biomédico</option>
+                            <option value="Médico">Médico</option>
+                            <option value="Enfermero">Enfermero</option>
+                            <option value="Técnico">Técnico</option>
+                        </select>
+                        <input name="cedula" placeholder="Cédula profesional">
+                        <input name="fecha_ingreso" type="date">
+                        <button type="submit" class="btn btn-primary">Registrar Personal</button>
+                    </form>
+                </div>
+                <div class="card">
+                    <h3>Plantilla Activa</h3>
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr><th>ID</th><th>Nombre</th><th>Especialidad</th><th>Cédula</th><th>Departamento</th><th>Acciones</th></tr></thead>
+                            <tbody id="tablaPersonal"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 06. LABORATORIO CLÍNICO -->
+            <section id="laboratorio" class="module-section">
+                <div class="section-header"><h2>06. Laboratorio Clínico</h2></div>
+                <div class="card">
+                    <h3>Registrar Muestra y Estudio</h3>
+                    <form id="formLaboratorio" class="form-grid">
+                        <input name="paciente_id" type="number" placeholder="ID del Paciente" required>
+                        <input name="tipo_muestra" placeholder="Tipo muestra (ej. Sangre)" required>
+                        <input name="codigo_barra" placeholder="Código único (ej. LAB-001)" required>
+                        <input name="nombre_estudio" placeholder="Estudio (ej. Biometría Hemática)" required>
+                        <input name="valor_resultado" placeholder="Resultado (opcional)">
+                        <button type="submit" class="btn btn-primary">Registrar Estudio</button>
+                    </form>
+                </div>
+                <div class="card">
+                    <h3>Muestras y Resultados</h3>
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr><th>Código</th><th>Paciente</th><th>Muestra</th><th>Estudio</th><th>Estado</th><th>Resultado</th></tr></thead>
+                            <tbody id="tablaLaboratorio"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 07. MEDICAMENTOS E INSUMOS -->
+            <section id="medicamentos" class="module-section">
+                <div class="section-header"><h2>07. Medicamentos e Insumos</h2></div>
+                <div class="card">
+                    <h3>Registrar Medicamento</h3>
+                    <form id="formMedicamento" class="form-grid">
+                        <input name="nombre" placeholder="Nombre medicamento" required>
+                        <input name="presentacion" placeholder="Presentación">
+                        <input name="lote" placeholder="Lote" required>
+                        <input name="fecha_caducidad" type="date" required>
+                        <input name="existencia" type="number" placeholder="Existencia inicial" required>
+                        <button type="submit" class="btn btn-primary">Guardar Insumo</button>
+                    </form>
+                </div>
+                <div class="card">
+                    <h3>Inventario y Caducidades</h3>
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr><th>Medicamento</th><th>Presentación</th><th>Lote</th><th>Caducidad</th><th>Existencia</th></tr></thead>
+                            <tbody id="tablaMedicamentos"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 08. REPORTES Y ARCHIVOS (PDF / EXCEL) -->
+            <section id="reportes" class="module-section">
+                <div class="section-header"><h2>08. Reportes y Documentos (PDF y Excel)</h2></div>
+                <div class="card">
+                    <h3>Subir Reporte al Servidor y a la Base de Datos</h3>
+                    <form id="formArchivo" class="form-grid" enctype="multipart/form-data">
+                        <input name="titulo" placeholder="Título del reporte o certificado" required>
+                        <input name="archivo" type="file" accept=".pdf,.xlsx,.xls" required>
+                        <button type="submit" class="btn btn-accent">Subir Archivo</button>
+                    </form>
+                </div>
+                <div class="card">
+                    <h3>Repositorio de Reportes</h3>
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr><th>Título</th><th>Archivo</th><th>Autor</th><th>Fecha</th><th>Descargas</th></tr></thead>
+                            <tbody id="tablaReportes"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>

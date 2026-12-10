@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MedCore | Confirmación</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="centered-page">
+    <div id="confirmCard" class="confirm-card">
+        <div id="confirmIcon" class="confirm-icon"></div>
+        <h2 id="confirmTitulo" style="margin-bottom: 0.75rem;"></h2>
+        <p id="confirmMensaje" style="color: #475569; margin-bottom: 1.8rem;"></p>
+        <a id="btnVolver" href="/index.html" class="btn btn-primary">Volver al Sistema</a>
+    </div>
+
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const tipo = params.get('tipo') || 'exito';
+        const titulo = params.get('titulo') || (tipo === 'exito' ? 'Operación Exitosa' : 'Ocurrió un Error');
+        const mensaje = params.get('mensaje') || 'La solicitud fue procesada por MedCore.';
+        const volver = params.get('volver') || '/index.html';
+
+        const card = document.getElementById('confirmCard');
+        card.classList.add(tipo === 'exito' ? 'confirm-success' : 'confirm-error');
+        document.getElementById('confirmIcon').textContent = tipo === 'exito' ? '✅' : '❌';
+        document.getElementById('confirmTitulo').textContent = titulo;
+        document.getElementById('confirmMensaje').textContent = mensaje;
+        document.getElementById('btnVolver').href = volver;
+    </script>
+</body>
+</html>

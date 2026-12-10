@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MedCore | Acceso al Sistema</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="centered-page">
+    <div class="auth-card">
+        <h1>Med<span style="color:#00a896;">Core</span></h1>
+        <p class="subtitle">Sistema Integral de Gestión Biomédica Hospitalaria</p>
+        <form id="loginForm">
+            <div style="margin-bottom: 1rem; text-align: left;">
+                <label style="font-size: 0.85rem; font-weight: 600;">Correo Electrónico</label>
+                <input type="email" id="email" placeholder="admin@medcore.com" required>
+            </div>
+            <div style="margin-bottom: 1.5rem; text-align: left;">
+                <label style="font-size: 0.85rem; font-weight: 600;">Contraseña</label>
+                <input type="password" id="password" placeholder="••••••••" required>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Iniciar Sesión</button>
+        </form>
+        <p style="margin-top: 1.2rem; font-size: 0.8rem; color: #64748b;">
+            <strong>Admin:</strong> admin@medcore.com / admin123<br>
+            <strong>Usuario:</strong> usuario@medcore.com / user123
+        </p>
+    </div>
+
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            const res = await fetch('/api/auth/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password })
+            });
+            const data = await res.json();
+
+            if (res.ok) {
+                localStorage.setItem('medcore_token', data.token);
+                localStorage.setItem('medcore_user', JSON.stringify(data.usuario));
+                window.location.href = '/index.html';
+            } else {
+                const msg = encodeURIComponent(data.error || 'Error de autenticación');
+                window.location.href = `/confirmacion.html?tipo=error&titulo=Acceso+Denegado&mensaje=${msg}&volver=/login.html`;
+            }
+        });
+    </script>
+</body>
+</html>
